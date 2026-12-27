@@ -1,15 +1,16 @@
 <%- include('partials/head') %>
 <section class="wrap page prose">
-  <h1>Your profile</h1>
-  <p><strong><%= user.name %></strong><% if (user.email) { %><br><%= user.email %><% } %><% if (user.facebook) { %><br>You log in with Facebook.<% } %></p>
-  <h2>Your reviews</h2>
+  <h1><%= title %></h1>
+  <p><strong><%= user.name %></strong><% if (user.email) { %><br><%= user.email %><% } %><% if (user.facebook) { %><br><%= t('You log in with Facebook.') %><% } %></p>
+  <form method="post" action="/logout"><button class="link"><%= t('Log out') %></button></form>
+  <h2><%= t('Your reviews') %></h2>
   <% if (reviews.length) { %>
-    <ul><% for (const r of reviews) { %><li><a href="<%= placeUrl(r) %>"><%= r.name %></a>, <%= r.area %>: <%= r.rating %>/5</li><% } %></ul>
-  <% } else { %><p>You have not reviewed a place yet. <a href="/">Find one you know</a>.</p><% } %>
+    <ul><% for (const r of reviews) { %><li><a href="<%= placeUrl(r) %>"><%= tp(r.name) %></a>, <%= tp(r.area) %>: <%= num(r.rating) %>/<%= num(5) %></li><% } %></ul>
+  <% } else { %><p><%- th('You have not reviewed a place yet. <a href="/">Find one you know</a>.') %></p><% } %>
   <div class="danger">
-    <h2>Delete your profile</h2>
-    <p>This deletes your profile, your reviews and your photos straight away. It cannot be undone. Places you added stay listed, without your name.</p>
-    <form method="post" action="/account/delete" data-confirm="Delete your profile, reviews and photos? This cannot be undone."><button class="btn">Delete my profile</button></form>
+    <h2><%= t('Delete your profile') %></h2>
+    <p><%= t('This deletes your profile, your reviews and your photos straight away. It cannot be undone. Places you added stay listed, without your name.') %></p>
+    <form method="post" action="/account/delete" data-confirm="<%= t('Delete your profile, reviews and photos? This cannot be undone.') %>"><button class="btn"><%= t('Delete my profile') %></button></form>
   </div>
 </section>
 <%- include('partials/foot') %>

@@ -78,6 +78,12 @@ live one, into `data/backups/`. Backups hold members' emails: keep them private.
 
 `npm test` tests the version on this computer; `npm run test:online` runs the same tests through the Turso connector.
 
+## Languages and pictures
+
+- English is written in the pages as `t('...')`. Its Bangla is in `src/bn.js`, looked up by the exact English text, so when you change an English text, change it there too. `npm test` lists anything missing. The privacy and data deletion pages have their own Bangla copies in `views/bn/`.
+- Names and descriptions of the starter places have Bangla in the same file. Reviews and places added by members stay as they were written.
+- Until a place has a visitor photo it shows a drawing from `src/art.js`, chosen from the words in "Known for" (biryani, beach, laptop and so on).
+
 ## How ranking works
 
 Score = (sum of ratings + 5 × 3.5) ÷ (number of reviews + 5). See `src/places.js`.

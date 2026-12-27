@@ -1,18 +1,18 @@
 <%- include('partials/head') %>
 <section class="wrap page narrow">
   <% if (sent) { %>
-    <h1>Check your email</h1>
-    <p>If <strong><%= email %></strong> belongs to a member, a link to choose a new password is on its way. It works for one hour.</p>
-    <p>Nothing after a few minutes? Look in your spam folder, or <a href="/forgot">try again</a>.</p>
+    <h1><%= t('Check your email') %></h1>
+    <p><%- th('If <strong>{email}</strong> belongs to a member, a link to choose a new password is on its way. It works for one hour.', { email }) %></p>
+    <p><%- th('Nothing after a few minutes? Look in your spam folder, or <a href="/forgot">try again</a>.') %></p>
   <% } else { %>
     <h1><%= title %></h1>
-    <p>Enter the email you signed up with and we will send you a link to choose a new one.</p>
+    <p><%= t('Enter the email you signed up with and we will send you a link to choose a new one.') %></p>
     <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
     <form method="post" action="/forgot" class="form">
-      <label>Email<input type="email" name="email" value="<%= email %>" autocomplete="email" required></label>
-      <button class="btn">Send the link</button>
+      <label><%= t('Email') %><input type="email" name="email" value="<%= email %>" autocomplete="email" required></label>
+      <button class="btn"><%= t('Send the link') %></button>
     </form>
-    <p class="hint">Joined with Facebook? You have no password here. <a href="/login">Log in with Facebook</a>.</p>
+    <p class="hint"><%- th('Joined with Facebook? You have no password here. <a href="/login">Log in with Facebook</a>.') %></p>
   <% } %>
 </section>
 <%- include('partials/foot') %>

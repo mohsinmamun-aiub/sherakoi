@@ -40,12 +40,12 @@ export const mailReady = smtpReady || brevoReady;
 export const facebookReady = Boolean(FACEBOOK.id && FACEBOOK.secret);
 
 export const CATEGORIES = {
-  food: { label: 'Food & restaurants', phrase: 'food', spend: 'per person' },
-  hangout: { label: 'Hangout places', phrase: 'hangout', spend: 'per person' },
-  clothing: { label: 'Clothing stores', phrase: 'clothing store', spend: 'per visit' },
-  gadget: { label: 'Gadget stores', phrase: 'gadget store', spend: 'per visit' },
-  tour: { label: 'Tour spots', phrase: 'tour spot', spend: 'per person' },
-  resort: { label: 'Resorts', phrase: 'resort', spend: 'per person, per night' },
+  food: { label: 'Food & restaurants', short: 'Food', phrase: 'food', spend: 'per person' },
+  hangout: { label: 'Hangout places', short: 'Hangouts', phrase: 'hangout', spend: 'per person' },
+  clothing: { label: 'Clothing stores', short: 'Clothes', phrase: 'clothing store', spend: 'per visit' },
+  gadget: { label: 'Gadget stores', short: 'Gadgets', phrase: 'gadget store', spend: 'per visit' },
+  tour: { label: 'Tour spots', short: 'Tours', phrase: 'tour spot', spend: 'per person' },
+  resort: { label: 'Resorts', short: 'Resorts', phrase: 'resort', spend: 'per person, per night' },
 };
 export const DIVISIONS = ['Dhaka', 'Chattogram', 'Sylhet', 'Rajshahi', 'Khulna', 'Barishal', 'Rangpur', 'Mymensingh'];
 export const PRICES = {

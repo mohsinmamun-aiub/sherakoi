@@ -1,7 +1,7 @@
 <%- include('partials/head') %>
 <section class="wrap page narrow">
   <h1><%= title %></h1>
-  <p>We sent a link to <strong><%= email %></strong>. Open it within one hour to choose a password and finish signing up. Your profile is created only after that.</p>
-  <p>Nothing after a few minutes? Look in your spam folder, check the address above, or <a href="/signup">try again</a>.</p>
+  <p><%- th('We sent a link to <strong>{email}</strong>. Open it within one hour to choose a password and finish signing up. Your profile is created only after that.', { email }) %></p>
+  <p><%- th('Nothing after a few minutes? Look in your spam folder, check the address above, or <a href="/signup">try again</a>.') %></p>
 </section>
 <%- include('partials/foot') %>

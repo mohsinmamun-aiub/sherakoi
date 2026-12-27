@@ -11,7 +11,7 @@ for (const form of document.querySelectorAll('form[enctype]')) {
   form.addEventListener('submit', () => {
     const button = form.querySelector('button');
     button.disabled = true;
-    button.textContent = 'Publishing…';
+    button.textContent = form.dataset.busy;
   });
 }
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });

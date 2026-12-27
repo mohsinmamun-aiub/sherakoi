@@ -1,23 +1,23 @@
 <%- include('partials/head') %>
-<% const login = mode === 'login'; %>
+<% const login = mode === 'login'; const go = encodeURIComponent(next); %>
 <section class="wrap page narrow">
   <h1><%= title %></h1>
-  <p>Use Facebook or your email, whichever you like. You only need this to write reviews and add places.</p>
+  <p><%= t('Use Facebook or your email, whichever you like. You only need this to write reviews and add places.') %></p>
   <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
   <% if (showFacebook) { %>
-    <p><a class="btn fb" href="/auth/facebook?next=<%= encodeURIComponent(next) %>">Continue with Facebook</a></p>
-    <p class="or">or use your email</p>
+    <p><a class="btn fb" href="/auth/facebook?next=<%= go %>"><%= t('Continue with Facebook') %></a></p>
+    <p class="or"><%= t('or use your email') %></p>
   <% } %>
   <form method="post" action="/<%= mode %>" class="form">
     <input type="hidden" name="next" value="<%= next %>">
-    <% if (!login) { %><label>Name shown on your reviews<input name="name" value="<%= name %>" maxlength="60" autocomplete="name" required></label><% } %>
-    <label>Email<input type="email" name="email" value="<%= email %>" autocomplete="email" required></label>
-    <% if (login) { %><label>Password<input type="password" name="password" maxlength="200" autocomplete="current-password" required></label>
-    <% } else { %><p class="hint">We will email you a link to confirm this address. You choose a password after that.</p><% } %>
-    <button class="btn"><%= login ? 'Log in' : 'Email me the link' %></button>
-    <% if (login) { %><a href="/forgot">Forgot your password?</a><% } %>
+    <% if (!login) { %><label><%= t('Name shown on your reviews') %><input name="name" value="<%= name %>" maxlength="60" autocomplete="name" required></label><% } %>
+    <label><%= t('Email') %><input type="email" name="email" value="<%= email %>" autocomplete="email" required></label>
+    <% if (login) { %><label><%= t('Password') %><input type="password" name="password" maxlength="200" autocomplete="current-password" required></label>
+    <% } else { %><p class="hint"><%= t('We will email you a link to confirm this address. You choose a password after that.') %></p><% } %>
+    <button class="btn"><%= login ? t('Log in') : t('Email me the link') %></button>
+    <% if (login) { %><a href="/forgot"><%= t('Forgot your password?') %></a><% } %>
   </form>
-  <p><% if (login) { %>New here? <a href="/signup?next=<%= encodeURIComponent(next) %>">Sign up</a><% } else { %>Already a member? <a href="/login?next=<%= encodeURIComponent(next) %>">Log in</a><% } %></p>
-  <p class="hint">See what we keep about you in the <a href="/privacy">privacy policy</a>.</p>
+  <p><% if (login) { %><%- th('New here? <a href="/signup?next={next}">Sign up</a>', { next: go }) %><% } else { %><%- th('Already a member? <a href="/login?next={next}">Log in</a>', { next: go }) %><% } %></p>
+  <p class="hint"><%- th('See what we keep about you in the <a href="/privacy">privacy policy</a>.') %></p>
 </section>
 <%- include('partials/foot') %>

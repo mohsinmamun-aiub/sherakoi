@@ -1,6 +1,6 @@
 <fieldset class="stars">
-  <legend><%= legend %></legend>
+  <legend><%= t(legend) %></legend>
   <div>
-  <% for (let i = 1; i <= 5; i++) { %><label><input type="radio" name="<%= name %>" value="<%= i %>" required <%= value === i ? 'checked' : '' %>><span class="sr"><%= i %> out of 5</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.600 7.200.800-5.400 4.800 1.500 7.100L12 17.700l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z"/></svg></label><% } %>
+  <% for (let i = 1; i <= 5; i++) { %><label><input type="radio" name="<%= name %>" value="<%= i %>" required <%= value === i ? 'checked' : '' %>><span class="sr"><%= t("{n} out of 5", { n: num(i) }) %></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.600 7.200.800-5.400 4.800 1.500 7.100L12 17.700l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z"/></svg></label><% } %>
   </div>
 </fieldset>

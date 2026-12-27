@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="<%= lang %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> | SheraKoi</title>
-  <meta name="description" content="Find the best food, hangouts, clothing stores, gadget stores, tour spots and resorts in Bangladesh, ranked by reviews and cost.">
+  <meta name="description" content="<%= t('Find the best food, hangouts, clothing stores, gadget stores, tour spots and resorts in Bangladesh, ranked by reviews and cost.') %>">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/fonts/baloo/600.css">
   <link rel="stylesheet" href="/fonts/baloo/800.css">
@@ -14,33 +14,32 @@
   <script src="/site.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main"><%= t('Skip to content') %></a>
 <header class="top">
   <div class="wrap top-row">
-    <a class="logo" href="/">SheraKoi <span lang="bn">সেরা কই?</span></a>
-    <form class="search" action="/search" role="search">
-      <input type="search" name="q" value="<%= search %>" placeholder="Search a place, dish or area" aria-label="Search a place, dish or area" maxlength="80">
-      <button>Search</button>
-    </form>
-    <nav class="account" aria-label="Account">
-      <a href="/add">Add a place</a>
+    <a class="logo" href="/"><% if (bn) { %>সেরা কই? <span lang="en">SheraKoi</span><% } else { %>SheraKoi <span lang="bn">সেরা কই?</span><% } %></a>
+    <%- include('search-form') %>
+    <nav class="account" aria-label="<%= t('Account') %>">
+      <a class="find" href="/search" aria-label="<%= t('Search') %>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg></a>
+      <a class="lang" rel="nofollow" href="/lang/<%= bn ? 'en' : 'bn' %>?next=<%= encodeURIComponent(path) %>" lang="<%= bn ? 'en' : 'bn' %>"><%= bn ? 'English' : 'বাংলা' %></a>
+      <a class="roomy" href="/add"><%= t('Add a place') %></a>
       <% if (user) { %>
-        <a href="/account">My profile</a>
-        <form method="post" action="/logout"><button class="link">Log out</button></form>
+        <a href="/account"><%= t('My profile') %></a>
+        <form class="roomy" method="post" action="/logout"><button class="link"><%= t('Log out') %></button></form>
       <% } else { %>
-        <a href="/login?next=<%= encodeURIComponent(path) %>">Log in</a>
-        <a href="/signup?next=<%= encodeURIComponent(path) %>">Sign up</a>
+        <a href="/login?next=<%= encodeURIComponent(path) %>"><%= t('Log in') %></a>
+        <a href="/signup?next=<%= encodeURIComponent(path) %>"><%= t('Sign up') %></a>
       <% } %>
     </nav>
   </div>
-  <nav class="cats" aria-label="Categories">
+  <nav class="cats" aria-label="<%= t('Categories') %>">
     <div class="wrap">
       <% for (const [key, c] of Object.entries(CATEGORIES)) { %>
-        <a class="cat-<%= key %>" href="/best/<%= key %>" <% if (path.startsWith('/best/' + key)) { %>aria-current="page"<% } %>><%= c.label %></a>
+        <a class="cat-<%= key %>" href="/best/<%= key %>" <% if (path.startsWith('/best/' + key)) { %>aria-current="page"<% } %>><span class="long"><%= t(c.label) %></span><span class="short"><%= t(c.short) %></span></a>
       <% } %>
     </div>
   </nav>
 </header>
-<% if (demo) { %><p class="demo">You are seeing sample reviews. These ratings are for testing and are not real opinions.</p><% } %>
+<% if (demo) { %><p class="demo"><%= t('You are seeing sample reviews. These ratings are for testing and are not real opinions.') %></p><% } %>
 <main id="main">
 <% if (notice) { %><p class="notice wrap" role="status"><%= notice %></p><% } %>

@@ -5,6 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import { db, deleteUsersSteps } from './db.js';
 import { mailer } from './mail.js';
 import { removePhotos } from './photos.js';
+import { LANGS, translators } from './i18n.js';
 import { BASE_URL, FACEBOOK, PRODUCTION, facebookReady } from './config.js';
 
 const scrypt = promisify(crypto.scrypt);
@@ -38,6 +39,13 @@ async function startSession(res, userId) {
   res.cookie('session', token, { ...cookieOptions, maxAge: SESSION_DAYS * DAY });
 }
 
+/** English unless the visitor chose Bangla with the link at the top. */
+export function loadLanguage(req, res, next) {
+  const chosen = readCookie(req, 'lang');
+  Object.assign(res.locals, translators[LANGS.includes(chosen) ? chosen : 'en']);
+  next();
+}
+
 export async function loadUser(req, res, next) {
   const token = readCookie(req, 'session');
   res.locals.user = token
@@ -66,11 +74,18 @@ export function safeNext(value) {
 export const auth = Router();
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false,
-  message: 'Too many attempts. Wait 15 minutes, then try again.',
+  message: (req, res) => res.locals.t('Too many attempts. Wait 15 minutes, then try again.'),
 });
+
+auth.get('/lang/:lang', (req, res, next) => {
+  if (!LANGS.includes(req.params.lang)) return next();
+  res.cookie('lang', req.params.lang, { ...cookieOptions, maxAge: 365 * DAY });
+  res.redirect(safeNext(req.query.next));
+});
+
 const text = (v) => (typeof v === 'string' ? v.trim() : '');
 const show = (res, mode, data = {}) =>
-  res.render('auth', { title: mode === 'login' ? 'Log in' : 'Sign up', mode, error: '', email: '', name: '', next: '/', ...data });
+  res.render('auth', { title: res.locals.t(mode === 'login' ? 'Log in' : 'Sign up'), mode, error: '', email: '', name: '', next: '/', ...data });
 
 const messages = {
   facebook_setup: 'Facebook login is not set up yet. Add FACEBOOK_APP_ID and FACEBOOK_APP_SECRET to the .env file.',
@@ -79,7 +94,7 @@ const messages = {
 auth.get(['/login', '/signup'], (req, res) => {
   const next = safeNext(req.query.next);
   if (res.locals.user) return res.redirect(next);
-  show(res, req.path === '/signup' ? 'signup' : 'login', { next, error: messages[req.query.error] || '' });
+  show(res, req.path === '/signup' ? 'signup' : 'login', { next, error: Object.hasOwn(messages, String(req.query.error)) ? res.locals.t(messages[req.query.error]) : '' });
 });
 
 // Manual sign-up: nothing is created until the link in the email is opened. The password is
@@ -89,7 +104,7 @@ const LINKS_PER_HOUR = 3;
 const clearExpired = () => db.batch(['pending_signups', 'password_resets'].map((table) => [`DELETE FROM ${table} WHERE expires_at < ?`, Date.now()]));
 setInterval(() => clearExpired().catch((err) => console.error('Clean-up failed:', err.message)), LINK_MS).unref();
 
-async function sendSignupEmail(name, email, next) {
+async function sendSignupEmail(name, email, next, t) {
   await clearExpired();
   // Every link lives an hour, so counting them also limits emails per hour.
   if ((await db.get('SELECT COUNT(*) n FROM pending_signups WHERE email = ?', email)).n >= LINKS_PER_HOUR) return;
@@ -98,30 +113,31 @@ async function sendSignupEmail(name, email, next) {
   const member = await db.get('SELECT 1 FROM users WHERE email = ?', email);
   // The typed name is left out: it could be used to send strangers a message through us.
   await mailer.send(member
-    ? { to: email, subject: 'You already have a SheraKoi profile', text: `Hello,\n\nSomeone tried to sign up to SheraKoi with this email, but it already has a profile. Log in here:\n\n${BASE_URL}/login\n\nIf this was not you, ignore this email.\n` }
-    : { to: email, subject: 'Confirm your email for SheraKoi', text: `Hello,\n\nTo finish signing up to SheraKoi, open this link within one hour and choose a password:\n\n${BASE_URL}/confirm?token=${token}\n\nIf this was not you, ignore this email. No profile will be created.\n` });
+    ? { to: email, subject: t('You already have a SheraKoi profile'), text: t('Hello,\n\nSomeone tried to sign up to SheraKoi with this email, but it already has a profile. Log in here:\n\n{url}\n\nIf this was not you, ignore this email.\n', { url: `${BASE_URL}/login` }) }
+    : { to: email, subject: t('Confirm your email for SheraKoi'), text: t('Hello,\n\nTo finish signing up to SheraKoi, open this link within one hour and choose a password:\n\n{url}\n\nIf this was not you, ignore this email. No profile will be created.\n', { url: `${BASE_URL}/confirm?token=${token}` }) });
 }
 
 auth.post('/signup', limiter, async (req, res) => {
   const name = text(req.body?.name);
   const email = text(req.body?.email).toLowerCase();
   const next = safeNext(req.body?.next);
+  const { t } = res.locals;
   const fail = (error, status = 400) => show(res.status(status), 'signup', { error, name, email, next });
-  if (!name || name.length > 60) return fail('Enter your name, up to 60 characters.');
-  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) || email.length > 200) return fail('Enter a valid email address.');
+  if (!name || name.length > 60) return fail(t('Enter your name, up to 60 characters.'));
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) || email.length > 200) return fail(t('Enter a valid email address.'));
   try {
-    await sendSignupEmail(name, email, next);
+    await sendSignupEmail(name, email, next, t);
   } catch (err) {
     console.error('Sign-up email failed:', err.message);
-    return fail('The email could not be sent. Check the address and try again, or continue with Facebook.', 502);
+    return fail(t('The email could not be sent. Check the address and try again, or continue with Facebook.'), 502);
   }
   // Same answer for members and new people, so this page never reveals who has a profile.
-  res.render('check-email', { title: 'Check your email', email });
+  res.render('check-email', { title: t('Check your email'), email });
 });
 
 const showConfirm = (res, data = {}) => {
   res.locals.path = '/'; // keep the token out of the page's other links
-  res.set('Cache-Control', 'no-store').render('confirm', { title: 'Choose a password', token: '', email: '', error: '', ...data });
+  res.set('Cache-Control', 'no-store').render('confirm', { title: res.locals.t('Choose a password'), token: '', email: '', error: '', ...data });
 };
 const findSignup = (token) => typeof token === 'string'
   ? db.get('SELECT email, name, next FROM pending_signups WHERE token_hash = ? AND expires_at > ?', sha256(token), Date.now()) : undefined;
@@ -137,7 +153,7 @@ auth.post('/confirm', limiter, async (req, res) => {
   const waiting = await findSignup(token);
   if (!waiting) return showConfirm(res.status(400));
   if (typeof password !== 'string' || password.length < 8 || password.length > 200) {
-    return showConfirm(res.status(400), { token, email: waiting.email, error: 'Use a password of 8 to 200 characters.' });
+    return showConfirm(res.status(400), { token, email: waiting.email, error: res.locals.t('Use a password of 8 to 200 characters.') });
   }
   const hash = await hashPassword(password);
   // Taking the link out of the table first means it cannot be used twice at once.
@@ -157,7 +173,7 @@ auth.post('/login', limiter, async (req, res) => {
   const user = await db.get('SELECT id, password_hash FROM users WHERE email = ?', email);
   const ok = await passwordMatches(password, user?.password_hash || dummyHash);
   if (!ok || !user?.password_hash) {
-    return show(res.status(400), 'login', { error: 'Email or password is wrong.', email, next });
+    return show(res.status(400), 'login', { error: res.locals.t('Email or password is wrong.'), email, next });
   }
   await startSession(res, user.id);
   res.redirect(303, next);
@@ -165,23 +181,23 @@ auth.post('/login', limiter, async (req, res) => {
 
 // Forgotten passwords: a one-time link by email, good for one hour
 
-async function sendResetEmail(email) {
+async function sendResetEmail(email, t) {
   const user = await db.get('SELECT id, name, email, password_hash FROM users WHERE email = ?', email);
   if (!user) return;
   await clearExpired();
   if ((await db.get('SELECT COUNT(*) n FROM password_resets WHERE user_id = ?', user.id)).n >= LINKS_PER_HOUR) return;
   const token = crypto.randomBytes(32).toString('base64url');
   await db.run('INSERT INTO password_resets VALUES (?,?,?)', sha256(token), user.id, Date.now() + LINK_MS);
-  const body = user.password_hash
-    ? `Someone asked to reset the password for your SheraKoi profile. To choose a new one, open this link within one hour:\n\n${BASE_URL}/reset?token=${token}\n\nIf this was not you, ignore this email. Your password has not changed.`
-    : `Someone asked to reset the password for your SheraKoi profile. You joined with Facebook, so there is no password. Log in here and choose "Continue with Facebook":\n\n${BASE_URL}/login\n\nIf this was not you, ignore this email.`;
-  return mailer.send({ to: user.email, subject: user.password_hash ? 'Reset your SheraKoi password' : 'How to log in to SheraKoi', text: `Hello ${user.name},\n\n${body}\n` });
+  const { name } = user;
+  return mailer.send(user.password_hash
+    ? { to: user.email, subject: t('Reset your SheraKoi password'), text: t('Hello {name},\n\nSomeone asked to reset the password for your SheraKoi profile. To choose a new one, open this link within one hour:\n\n{url}\n\nIf this was not you, ignore this email. Your password has not changed.\n', { name, url: `${BASE_URL}/reset?token=${token}` }) }
+    : { to: user.email, subject: t('How to log in to SheraKoi'), text: t('Hello {name},\n\nSomeone asked to reset the password for your SheraKoi profile. You joined with Facebook, so there is no password. Log in here and choose "Continue with Facebook":\n\n{url}\n\nIf this was not you, ignore this email.\n', { name, url: `${BASE_URL}/login` }) });
 }
 
-const showForgot = (res, data = {}) => res.render('forgot', { title: 'Forgot your password?', email: '', error: '', sent: false, ...data });
+const showForgot = (res, data = {}) => res.render('forgot', { title: res.locals.t('Forgot your password?'), email: '', error: '', sent: false, ...data });
 const showReset = (res, data = {}) => {
   res.locals.path = '/'; // keep the token out of the page's other links
-  res.set('Cache-Control', 'no-store').render('reset', { title: 'Choose a new password', token: '', error: '', ...data });
+  res.set('Cache-Control', 'no-store').render('reset', { title: res.locals.t('Choose a new password'), token: '', error: '', ...data });
 };
 const findReset = (token) => typeof token === 'string'
   ? db.get('SELECT user_id FROM password_resets WHERE token_hash = ? AND expires_at > ?', sha256(token), Date.now()) : undefined;
@@ -189,9 +205,9 @@ const findReset = (token) => typeof token === 'string'
 auth.get('/forgot', (req, res) => showForgot(res));
 auth.post('/forgot', limiter, (req, res) => {
   const email = text(req.body?.email);
-  if (!/^[^\s@]+@[^\s@]+$/.test(email)) return showForgot(res.status(400), { email, error: 'Enter the email address you signed up with.' });
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) return showForgot(res.status(400), { email, error: res.locals.t('Enter the email address you signed up with.') });
   // Not awaited, and the answer never changes: neither may reveal who is a member.
-  Promise.resolve().then(() => sendResetEmail(email)).catch((err) => console.error('Reset email failed:', err.message));
+  Promise.resolve().then(() => sendResetEmail(email, res.locals.t)).catch((err) => console.error('Reset email failed:', err.message));
   showForgot(res, { email, sent: true });
 });
 
@@ -203,7 +219,7 @@ auth.post('/reset', limiter, async (req, res) => {
   const { token, password } = req.body || {};
   if (!await findReset(token)) return showReset(res.status(400));
   if (typeof password !== 'string' || password.length < 8 || password.length > 200) {
-    return showReset(res.status(400), { token, error: 'Use a password of 8 to 200 characters.' });
+    return showReset(res.status(400), { token, error: res.locals.t('Use a password of 8 to 200 characters.') });
   }
   const hash = await hashPassword(password);
   // Taking the link out of the table first means it cannot be used twice at once.
@@ -228,7 +244,7 @@ auth.post('/logout', async (req, res) => {
 auth.get('/account', requireLogin(), async (req, res) => {
   const reviews = await db.all(`SELECT r.rating, p.id, p.name, p.area FROM reviews r JOIN places p ON p.id = r.place_id
     WHERE r.user_id = ? AND p.hidden = 0 ORDER BY r.id DESC`, res.locals.user.id);
-  res.render('account', { title: 'Your profile', reviews });
+  res.render('account', { title: res.locals.t('Your profile'), reviews });
 });
 
 auth.post('/account/delete', requireLogin(() => '/account'), async (req, res) => {

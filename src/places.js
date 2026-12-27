@@ -1,4 +1,5 @@
 import { db } from './db.js';
+import { englishFor } from './i18n.js';
 
 // A place starts from PRIOR_WEIGHT imaginary reviews at PRIOR_SCORE, so a single
 // 5-star review cannot outrank a place that many people rated highly.
@@ -28,12 +29,19 @@ export function listPlaces({ category, division, price, q, sort = 'rated', limit
   if (division) { where.push('p.division = ?'); args.push(division); }
   if (price) { where.push('p.price_level = ?'); args.push(price); }
   if (q) {
-    where.push(`(p.name || ' ' || p.area || ' ' || p.known_for || ' ' || p.division) LIKE ? ESCAPE '\\'`);
-    args.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`);
+    // Starter places are stored in English, so a Bangla search also looks for their English texts.
+    const same = englishFor(q);
+    const list = same.map(() => '?').join(',');
+    where.push(`((p.name || ' ' || p.area || ' ' || p.known_for || ' ' || p.division) LIKE ? ESCAPE '\\'
+      ${same.length ? `OR p.name IN (${list}) OR p.area IN (${list}) OR p.known_for IN (${list})` : ''})`);
+    args.push(`%${q.replace(/[\\%_]/g, '\\$&')}%`, ...same, ...same, ...same);
   }
   return db.all(`${SELECT} WHERE ${where.join(' AND ')} GROUP BY p.id
     ORDER BY COUNT(r.id) = 0, ${ORDER[sort]}, p.name LIMIT ?`, ...args, limit);
 }
+
+export const countPlaces = async () => Object.fromEntries(
+  (await db.all('SELECT category, COUNT(*) AS n FROM places WHERE hidden = 0 GROUP BY category')).map((r) => [r.category, r.n]));
 
 export const getPlace = (id) => db.get(`${SELECT} WHERE p.id = ? AND p.hidden = 0 GROUP BY p.id`, id);
 

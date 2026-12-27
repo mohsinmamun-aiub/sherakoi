@@ -19,9 +19,9 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX
 /** Parses the form; a bad upload becomes req.uploadError so the page can explain it. */
 export const parsePhotos = (req, res, next) => upload(req, res, (err) => {
   if (err) {
-    req.uploadError = err.code === 'LIMIT_FILE_SIZE' ? `Each photo must be under ${MAX_MB} MB.`
-      : ['LIMIT_FILE_COUNT', 'LIMIT_UNEXPECTED_FILE'].includes(err.code) ? `Add up to ${MAX_PHOTOS} photos.`
-        : 'The photos could not be read. Try again.';
+    req.uploadError = err.code === 'LIMIT_FILE_SIZE' ? res.locals.t('Each photo must be under {n} MB.', { n: res.locals.num(MAX_MB) })
+      : ['LIMIT_FILE_COUNT', 'LIMIT_UNEXPECTED_FILE'].includes(err.code) ? res.locals.t('Add up to {n} photos.', { n: res.locals.num(MAX_PHOTOS) })
+        : res.locals.t('The photos could not be read. Try again.');
   }
   next();
 });

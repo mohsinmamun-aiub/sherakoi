@@ -1,65 +1,65 @@
 <%- include('partials/head') %>
 <% const ranked = places.filter(p => p.reviews), waiting = places.filter(p => !p.reviews); %>
+<% const what = () => { %><select name="category" aria-label="<%= t('Category') %>">
+        <% for (const [k, c] of Object.entries(CATEGORIES)) { %><option value="<%= k %>" <%= k === category ? 'selected' : '' %>><%= t(c.phrase) %></option><% } %>
+      </select><% } %>
+<% const where = () => { %><select name="division" aria-label="<%= t('Division') %>">
+        <option value=""><%= t('all of Bangladesh') %></option>
+        <% for (const d of DIVISIONS) { %><option value="<%= d %>" <%= d === division ? 'selected' : '' %>><%= bn ? t(`in ${d}`) : d %></option><% } %>
+      </select><% } %>
+<% const budget = () => { %><select name="price" aria-label="<%= t('Budget') %>">
+        <option value=""><%= t('any budget') %></option>
+        <% for (const [k, c] of Object.entries(PRICES)) { %><option value="<%= k %>" <%= Number(k) === price ? 'selected' : '' %>><%= t(c.phrase) %></option><% } %>
+      </select><% } %>
 <section class="ask <%= home ? 'big' : '' %>">
   <form class="wrap" action="/find" data-auto>
     <h1 class="sr"><%= title %></h1>
     <p class="question">
-      Where's the best
-      <select name="category" aria-label="Category">
-        <% for (const [k, c] of Object.entries(CATEGORIES)) { %><option value="<%= k %>" <%= k === category ? 'selected' : '' %>><%= c.phrase %></option><% } %>
-      </select>
-      in
-      <select name="division" aria-label="Division">
-        <option value="">all of Bangladesh</option>
-        <% for (const d of DIVISIONS) { %><option <%= d === division ? 'selected' : '' %>><%= d %></option><% } %>
-      </select>
-      on
-      <select name="price" aria-label="Budget">
-        <option value="">any budget</option>
-        <% for (const [k, c] of Object.entries(PRICES)) { %><option value="<%= k %>" <%= Number(k) === price ? 'selected' : '' %>><%= c.phrase %></option><% } %>
-      </select>?
+      <% if (bn) { %><% where() %> <% budget() %> সেরা <% what() %> কই?
+      <% } else { %>Where's the best <% what() %> in <% where() %> on <% budget() %>?<% } %>
     </p>
     <p class="ask-go">
-      <label>Rank by
-        <select name="sort"><% for (const [k, label] of Object.entries(SORTS)) { %><option value="<%= k %>" <%= k === sort ? 'selected' : '' %>><%= label %></option><% } %></select>
+      <label><%= t('Rank by') %>
+        <select name="sort"><% for (const [k, label] of Object.entries(SORTS)) { %><option value="<%= k %>" <%= k === sort ? 'selected' : '' %>><%= t(label) %></option><% } %></select>
       </label>
-      <button class="btn">Show the ranking</button>
+      <button class="btn"><%= t('Show the ranking') %></button>
     </p>
   </form>
 </section>
 
+<% if (picks.length) { %>
 <section class="wrap">
-  <% if (!places.length) { %>
-    <div class="empty">
-      <h2>Nothing here yet</h2>
-      <p>No place matches this area and budget. Try a wider choice, or <a href="/add">add a place you know</a>.</p>
-    </div>
-  <% } %>
-  <% if (ranked.length) { %>
-    <h2><%= home ? 'Best food right now' : title %></h2>
-    <ol class="rows"><% ranked.forEach((p, i) => { %><%- include('partials/row', { p, rank: i + 1, sort }) %><% }) %></ol>
-  <% } %>
-  <% if (waiting.length) { %>
-    <h2>Waiting for a first review</h2>
-    <p class="lead">Been to one of these? Your review puts it in the ranking.</p>
-    <ul class="rows"><% waiting.forEach(p => { %><%- include('partials/row', { p, rank: 0, sort }) %><% }) %></ul>
-  <% } %>
-  <% if (home) { %><p><a class="more" href="/best/food">See the full food ranking</a></p><% } %>
-</section>
-
-<% if (winners.length) { %>
-<section class="wrap">
-  <h2>Number one in every category</h2>
-  <ul class="winners">
-    <% for (const w of winners) { %>
-      <li class="cat-<%= w.category %>">
-        <a href="/best/<%= w.category %>">
-          <span class="tile"><% if (w.place.photo) { %><img src="<%= photoUrl(w.place.photo) %>" alt="" loading="lazy"><% } else { %><%- include('partials/art', { category: w.category }) %><% } %></span>
-          <span class="win-text"><span>Best <%= CATEGORIES[w.category].phrase %></span><strong><%= w.place.name %></strong><span><%= w.place.area %></span></span>
+  <h2><%= t('What are you looking for?') %></h2>
+  <ul class="picks">
+    <% for (const p of picks) { %>
+      <li class="cat-<%= p.category %>">
+        <a href="/best/<%= p.category %>">
+          <span class="tile"><% if (p.best?.photo) { %><img src="<%= photoUrl(p.best.photo) %>" alt="" loading="lazy"><% } else { %><%- art({ category: p.category }) %><% } %></span>
+          <span class="pick-text"><strong><%= t(CATEGORIES[p.category].label) %></strong><span><%= p.best ? t('Number one: {name}', { name: tp(p.best.name) }) : placeCount(p.count) %></span></span>
         </a>
       </li>
     <% } %>
   </ul>
+  <p><%- th('Know a good place that is missing? <a href="/add">Add it here</a>.') %></p>
 </section>
 <% } %>
+
+<section class="wrap">
+  <% if (!places.length) { %>
+    <div class="empty">
+      <h2><%= t('Nothing here yet') %></h2>
+      <p><%- th('No place matches this area and budget. Try a wider choice, or <a href="/add">add a place you know</a>.') %></p>
+    </div>
+  <% } %>
+  <% if (ranked.length) { %>
+    <h2><%= home ? t('Best food right now') : title %></h2>
+    <ol class="rows"><% ranked.forEach((p, i) => { %><%- include('partials/row', { p, rank: i + 1, sort }) %><% }) %></ol>
+    <% if (home) { %><p><a class="more" href="/best/food"><%= t('See the full food ranking') %></a></p><% } %>
+  <% } %>
+  <% if (waiting.length) { %>
+    <h2><%= t('Be the first to review') %></h2>
+    <p class="lead"><%= t('Been to one of these? Your review puts it in the ranking.') %></p>
+    <ul class="rows"><% waiting.forEach(p => { %><%- include('partials/row', { p, rank: 0, sort, waiting: true }) %><% }) %></ul>
+  <% } %>
+</section>
 <%- include('partials/foot') %>
