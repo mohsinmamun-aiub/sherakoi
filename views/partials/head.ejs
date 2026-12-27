@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | SheraKoi</title>
+  <meta name="description" content="Find the best food, hangouts, clothing stores, gadget stores, tour spots and resorts in Bangladesh, ranked by reviews and cost.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fonts/baloo/600.css">
+  <link rel="stylesheet" href="/fonts/baloo/800.css">
+  <link rel="stylesheet" href="/fonts/hind/400.css">
+  <link rel="stylesheet" href="/fonts/hind/600.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="/">SheraKoi <span lang="bn">সেরা কই?</span></a>
+    <form class="search" action="/search" role="search">
+      <input type="search" name="q" value="<%= search %>" placeholder="Search a place, dish or area" aria-label="Search a place, dish or area" maxlength="80">
+      <button>Search</button>
+    </form>
+    <nav class="account" aria-label="Account">
+      <a href="/add">Add a place</a>
+      <% if (user) { %>
+        <a href="/account">My profile</a>
+        <form method="post" action="/logout"><button class="link">Log out</button></form>
+      <% } else { %>
+        <a href="/login?next=<%= encodeURIComponent(path) %>">Log in</a>
+        <a href="/signup?next=<%= encodeURIComponent(path) %>">Sign up</a>
+      <% } %>
+    </nav>
+  </div>
+  <nav class="cats" aria-label="Categories">
+    <div class="wrap">
+      <% for (const [key, c] of Object.entries(CATEGORIES)) { %>
+        <a class="cat-<%= key %>" href="/best/<%= key %>" <% if (path.startsWith('/best/' + key)) { %>aria-current="page"<% } %>><%= c.label %></a>
+      <% } %>
+    </div>
+  </nav>
+</header>
+<% if (demo) { %><p class="demo">You are seeing sample reviews. These ratings are for testing and are not real opinions.</p><% } %>
+<main id="main">
+<% if (notice) { %><p class="notice wrap" role="status"><%= notice %></p><% } %>

@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<section class="wrap page narrow">
+  <% if (token) { %>
+    <h1><%= title %></h1>
+    <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/reset" class="form">
+      <input type="hidden" name="token" value="<%= token %>">
+      <label>New password, at least 8 characters<input type="password" name="password" minlength="8" maxlength="200" autocomplete="new-password" required></label>
+      <button class="btn">Save new password</button>
+    </form>
+  <% } else { %>
+    <h1>This link no longer works</h1>
+    <p>Reset links work once, for one hour. Ask for a new one to continue.</p>
+    <p><a class="btn" href="/forgot">Get a new link</a></p>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

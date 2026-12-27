@@ -1,0 +1,68 @@
+<%- include('partials/head') %>
+<% const cat = CATEGORIES[place.category]; const photos = reviews.flatMap(r => r.photos); %>
+<section class="place-head cat-<%= place.category %>">
+  <div class="wrap">
+    <div>
+      <a href="/best/<%= place.category %>"><%= cat.label %></a>
+      <h1><%= place.name %></h1>
+      <p><%= place.known_for %></p>
+      <p><%= place.area %></p>
+    </div>
+    <div class="tile"><% if (place.photo) { %><img src="<%= photoUrl(place.photo) %>" alt="Latest visitor photo of <%= place.name %>"><% } else { %><%- include('partials/art', { category: place.category }) %><% } %></div>
+  </div>
+</section>
+<div class="wrap">
+  <dl class="facts">
+    <% if (place.reviews) { %>
+      <div><dt>Overall</dt><dd><%= place.avg_rating.toFixed(1) %> out of 5</dd></div>
+      <div><dt>Value for money</dt><dd><%= place.avg_value.toFixed(1) %> out of 5</dd></div>
+    <% } %>
+    <div><dt>Price level</dt><dd><%= PRICES[place.price_level].label %></dd></div>
+    <% if (place.avg_spent !== null) { %><div><dt>Reviewers spent</dt><dd>About <%= taka(place.avg_spent) %> <small><%= cat.spend %></small></dd></div><% } %>
+  </dl>
+  <div class="split">
+    <section id="reviews">
+      <h2><%= reviews.length ? plural(reviews.length, 'review') : 'No reviews yet' %></h2>
+      <% if (!reviews.length) { %><p>Be the first to say what it is like and what it costs.</p><% } %>
+      <% for (const r of reviews) { %>
+        <article class="review">
+          <h3><%= r.author %><% if (r.is_demo) { %> <span class="tag">Sample</span><% } %></h3>
+          <p class="marks"><b><%= r.rating %>/5 overall</b> <b><%= r.value_rating %>/5 value</b> <% if (r.spent !== null) { %><span>Spent <%= taka(r.spent) %></span><% } %></p>
+          <p class="body"><%= r.body %></p>
+          <% if (r.photos.length) { %><div class="shots"><% r.photos.forEach((f, i) => { %><a href="<%= photoUrl(f) %>"><img src="<%= photoUrl(f) %>" alt="Photo <%= i + 1 %> by <%= r.author %>" loading="lazy"></a><% }) %></div><% } %>
+          <% if (user && (user.id === r.user_id || user.is_admin)) { %>
+            <form method="post" action="/review/<%= r.id %>/delete" data-confirm="Delete this review and its photos? This cannot be undone."><button class="link">Delete review</button></form>
+          <% } %>
+        </article>
+      <% } %>
+    </section>
+    <section id="write" class="write">
+      <h2><%= mine ? 'Edit your review' : 'Write a review' %></h2>
+      <% if (!user) { %>
+        <p>Log in to rate <%= place.name %> and add photos.</p>
+        <% const back = encodeURIComponent(placeUrl(place)); %>
+        <% if (showFacebook) { %><p><a class="btn fb" href="/auth/facebook?next=<%= back %>">Continue with Facebook</a></p><% } %>
+        <p><a class="btn wide" href="/signup?next=<%= back %>">Sign up with email</a></p>
+        <p>Already a member? <a href="/login?next=<%= back %>">Log in</a></p>
+      <% } else { %>
+        <form method="post" action="/place/<%= place.id %>/review" enctype="multipart/form-data" class="form">
+          <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+          <%- include('partials/stars', { legend: 'Overall', name: 'rating', value: values.rating }) %>
+          <%- include('partials/stars', { legend: 'Value for money', name: 'value_rating', value: values.value_rating }) %>
+          <label>What you spent in taka, <%= cat.spend %> (optional)
+            <input type="number" name="spent" min="0" max="1000000" step="1" inputmode="numeric" value="<%= values.spent ?? '' %>"></label>
+          <label>Your review
+            <textarea name="body" rows="5" minlength="10" maxlength="2000" required><%= values.body || '' %></textarea></label>
+          <label>Photos, up to <%= MAX_PHOTOS %> (optional)
+            <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label>
+          <% if (mine?.photos.length) { %><p class="hint">New photos replace the ones you added before.</p><% } %>
+          <button class="btn"><%= mine ? 'Save changes' : 'Publish review' %></button>
+        </form>
+      <% } %>
+      <% if (user?.is_admin) { %>
+        <form method="post" action="/place/<%= place.id %>/hide" data-confirm="Hide this place from the site?"><button class="link">Hide this place (admin)</button></form>
+      <% } %>
+    </section>
+  </div>
+</div>
+<%- include('partials/foot') %>

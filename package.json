@@ -1,0 +1,34 @@
+{
+  "name": "sherakoi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SheraKoi: the best food, hangouts, shops, tour spots and resorts in Bangladesh, ranked by reviews",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "demo:add": "node scripts/demo.js add",
+    "demo:clear": "node scripts/demo.js clear",
+    "make-admin": "node scripts/make-admin.js",
+    "backup": "node scripts/backup.js",
+    "test:online": "node --env-file=test/online.env --test",
+    "live": "node --env-file=.env.live"
+  },
+  "dependencies": {
+    "@fontsource/baloo-da-2": "^6.0.0",
+    "@fontsource/hind-siliguri": "^6.0.0",
+    "@libsql/client": "^0.18.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.4.0",
+    "sharp": "^0.35.6"
+  }
+}

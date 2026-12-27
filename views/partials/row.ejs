@@ -1,0 +1,20 @@
+<li class="row <%= rank === 1 ? 'first' : '' %>">
+  <a href="<%= placeUrl(p) %>">
+    <% if (rank) { %><span class="rank"><span class="sr">Number </span><%= rank %></span><% } %>
+    <span class="tile cat-<%= p.category %>">
+      <% if (p.photo) { %><img src="<%= photoUrl(p.photo) %>" alt="" loading="lazy"><% } else { %><%- include('art', { category: p.category }) %><% } %>
+    </span>
+    <span class="what">
+      <strong><%= p.name %></strong>
+      <span><%= p.known_for %></span>
+      <span class="where"><%= p.area %></span>
+    </span>
+    <span class="nums">
+      <% if (p.reviews) { %>
+        <span class="score"><b><%= (locals.sort === 'value' ? p.avg_value : p.avg_rating).toFixed(1) %></b> <%= locals.sort === 'value' ? 'for value' : 'out of 5' %></span>
+        <span><%= plural(p.reviews, 'review') %></span>
+      <% } else { %><span>No reviews yet</span><% } %>
+      <span class="cost"><% if (p.avg_spent !== null) { %>About <%= taka(p.avg_spent) %> <%= CATEGORIES[p.category].spend %><% } else { %><%= PRICES[p.price_level].label %><% } %></span>
+    </span>
+  </a>
+</li>

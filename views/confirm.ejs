@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<section class="wrap page narrow">
+  <% if (token) { %>
+    <h1><%= title %></h1>
+    <p>Last step for <strong><%= email %></strong>. Save a password to create your profile.</p>
+    <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+    <form method="post" action="/confirm" class="form">
+      <input type="hidden" name="token" value="<%= token %>">
+      <label>Password, at least 8 characters<input type="password" name="password" minlength="8" maxlength="200" autocomplete="new-password" required></label>
+      <button class="btn">Create my profile</button>
+    </form>
+  <% } else { %>
+    <h1>This link no longer works</h1>
+    <p>Sign-up links work once, for one hour. If you already finished signing up, log in.</p>
+    <p><a class="btn" href="/signup">Get a new link</a></p>
+    <p><a href="/login">Log in</a></p>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

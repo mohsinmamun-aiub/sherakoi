@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<% const pick = (a, b) => String(a) === String(b) ? 'selected' : ''; %>
+<section class="wrap page narrow">
+  <h1>Add a place</h1>
+  <p>Search first to check it is not already listed. You can add photos with your review on the next page.</p>
+  <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+  <form method="post" action="/add" class="form">
+    <label>Name<input name="name" value="<%= values.name || '' %>" minlength="2" maxlength="80" required></label>
+    <label>What kind of place?<select name="category" required><option value="">Choose one</option><% for (const [k, c] of Object.entries(CATEGORIES)) { %><option value="<%= k %>" <%= pick(k, values.category) %>><%= c.label %></option><% } %></select></label>
+    <label>Division<select name="division" required><option value="">Choose one</option><% for (const d of DIVISIONS) { %><option <%= pick(d, values.division) %>><%= d %></option><% } %></select></label>
+    <label>Area, such as “Dhanmondi, Dhaka”<input name="area" value="<%= values.area || '' %>" maxlength="80" required></label>
+    <label>Known for<input name="known_for" value="<%= values.known_for || '' %>" maxlength="100" required></label>
+    <label>Price level<select name="price_level" required><option value="">Choose one</option><% for (const [k, c] of Object.entries(PRICES)) { %><option value="<%= k %>" <%= pick(k, values.price_level) %>><%= c.label %> <%= c.symbol %></option><% } %></select></label>
+    <button class="btn">Add place</button>
+  </form>
+</section>
+<%- include('partials/foot') %>
